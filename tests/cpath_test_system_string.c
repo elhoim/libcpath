@@ -383,6 +383,32 @@ int cpath_test_system_string_size_to_narrow_string(
 	 "error",
 	 error );
 
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+
+	/* Test with the maximum source size, which is not read
+	 */
+	result = libcpath_system_string_size_to_narrow_string(
+	          _SYSTEM_STRING( "test string" ),
+	          (size_t) SSIZE_MAX,
+	          &narrow_string_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "narrow_string_size",
+	 narrow_string_size,
+	 (size_t) SSIZE_MAX );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	/* Test error cases
 	 */
 	result = libcpath_system_string_size_to_narrow_string(
@@ -606,6 +632,75 @@ int cpath_test_system_string_copy_to_narrow_string(
 		 &error );
 	}
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+
+	/* Test that the last character copied is replaced by the end of string character
+	 * and that the destination size can equal the source size
+	 */
+	narrow_string[ 4 ] = '#';
+	narrow_string[ 5 ] = '#';
+
+	result = libcpath_system_string_copy_to_narrow_string(
+	          _SYSTEM_STRING( "abcdef" ),
+	          5,
+	          narrow_string,
+	          5,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = narrow_string_compare(
+	          narrow_string,
+	          "abcd",
+	          5 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "narrow_string[ 5 ]",
+	 (int) narrow_string[ 5 ],
+	 (int) '#' );
+
+	/* Test with the maximum destination size
+	 */
+	result = libcpath_system_string_copy_to_narrow_string(
+	          _SYSTEM_STRING( "abcdef" ),
+	          7,
+	          narrow_string,
+	          (size_t) SSIZE_MAX,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = narrow_string_compare(
+	          narrow_string,
+	          "abcdef",
+	          7 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 	/* Test error cases
 	 */
@@ -1117,6 +1212,32 @@ int cpath_test_system_string_size_from_narrow_string(
 	 "error",
 	 error );
 
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+
+	/* Test with the maximum source size, which is not read
+	 */
+	result = libcpath_system_string_size_from_narrow_string(
+	          "test string",
+	          (size_t) SSIZE_MAX,
+	          &system_string_size,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_EQUAL_SIZE(
+	 "system_string_size",
+	 system_string_size,
+	 (size_t) SSIZE_MAX );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	/* Test error cases
 	 */
 	result = libcpath_system_string_size_from_narrow_string(
@@ -1340,6 +1461,75 @@ int cpath_test_system_string_copy_from_narrow_string(
 		 &error );
 	}
 #endif /* defined( HAVE_CPATH_TEST_MEMORY ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+
+	/* Test that the last character copied is replaced by the end of string character
+	 * and that the destination size can equal the source size
+	 */
+	system_string[ 4 ] = (system_character_t) '#';
+	system_string[ 5 ] = (system_character_t) '#';
+
+	result = libcpath_system_string_copy_from_narrow_string(
+	          system_string,
+	          5,
+	          "abcdef",
+	          5,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = system_string_compare(
+	          system_string,
+	          _SYSTEM_STRING( "abcd" ),
+	          5 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "system_string[ 5 ]",
+	 (int) system_string[ 5 ],
+	 (int) '#' );
+
+	/* Test with the maximum destination size
+	 */
+	result = libcpath_system_string_copy_from_narrow_string(
+	          system_string,
+	          (size_t) SSIZE_MAX,
+	          "abcdef",
+	          7,
+	          &error );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CPATH_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = system_string_compare(
+	          system_string,
+	          _SYSTEM_STRING( "abcdef" ),
+	          7 );
+
+	CPATH_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 	/* Test error cases
 	 */
