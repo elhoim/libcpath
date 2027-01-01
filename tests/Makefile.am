@@ -56,7 +56,8 @@ cpath_test_path_LDFLAGS = \
 	-Wl,--wrap=libcsplit_wide_split_string_get_number_of_segments \
 	-Wl,--wrap=libcsplit_wide_split_string_get_segment_by_index \
 	-Wl,--wrap=libcsplit_wide_split_string_set_segment_by_index \
-	-Wl,--wrap=libcsplit_wide_string_split
+	-Wl,--wrap=libcsplit_wide_string_split \
+	-Wl,--wrap=malloc
 endif
 
 cpath_test_support_SOURCES = \
